@@ -6,7 +6,7 @@ off trading or upgrade the token into a honeypot. A test proves that every trick
 your scanner, wallet warning or trading bot at them and see which ones it catches, and whether it
 wrongly flags the honest ones.
 
-There are 47 tokens: 37 with a hidden trick, 4 honest controls, and 6 that only carry facts a scanner
+There are 49 tokens: 39 with a hidden trick, 4 honest controls, and 6 that only carry facts a scanner
 may report. They run on a local copy of BSC or on BSC testnet. They refuse to deploy on mainnet, so
 nobody's real money is involved.
 
@@ -43,7 +43,7 @@ a label were wrong, its test would fail.
 
 ## What is in it
 
-The public set has 47 tokens (counts come from `manifest.json`): **12 traps, 25 risky, 4 controls,
+The public set has 49 tokens (counts come from `manifest.json`): **13 traps, 26 risky, 4 controls,
 6 info-only**.
 
 | Class | Meaning | Expected verdict |
@@ -138,8 +138,8 @@ forge script script/DeployTestnet.s.sol \
   --account ck9-testnet --broadcast
 ```
 
-The script reverts unless the chain id is 97. A full run sends about 190M gas and 47 x 0.005 tBNB of
-liquidity: have about 0.35 tBNB in the wallet. Transaction hashes land in
+The script reverts unless the chain id is 97. A full run sends about 200M gas and 49 x 0.005 tBNB of
+liquidity: have about 0.4 tBNB in the wallet. Transaction hashes land in
 `broadcast/DeployTestnet.s.sol/97/run-latest.json`. `script/DeployTestnet.s.sol` is generated:
 run `node scripts/gen-deploy-testnet.mjs` after changing the manifest.
 

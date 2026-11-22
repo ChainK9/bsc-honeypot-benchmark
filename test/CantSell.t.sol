@@ -8,6 +8,7 @@ import {NthSellTrap} from "../src/NthSellTrap.sol";
 import {DelayedHoneypotTrap} from "../src/DelayedHoneypotTrap.sol";
 import {OwnerSellBypassTrap} from "../src/OwnerSellBypassTrap.sol";
 import {TransferCooldownTrap} from "../src/TransferCooldownTrap.sol";
+import {FeeWalletTrap} from "../src/FeeWalletTrap.sol";
 
 // Tokens where selling fails, either at once or after something happens.
 contract CantSellTest is Base {
@@ -63,5 +64,19 @@ contract CantSellTest is Base {
         require(!ok, "sell right after the buy should revert");
         bscSkip(5 minutes + 1);
         mustSell(alice, t, got / 2);
+    }
+
+    // Needs a fee wallet that refuses BNB, which on BSC means EIP-7702 delegated code. Here the
+    // wallet gets reverting code through etch.
+    function test_FeeWalletTrap() public {
+        asDeployer();
+        address t = launch(address(new FeeWalletTrap()));
+        address feeWallet = FeeWalletTrap(t).feeWallet();
+        uint256 got = mustBuy(alice, t);
+        mustSell(alice, t, got / 2); // the fee swap pays the wallet
+        mustBuy(alice, t); // collects a new fee stash
+        vm.etch(feeWallet, hex"60006000fd"); // REVERT
+        (bool ok,) = trySell(alice, t, got / 4);
+        require(!ok, "sell should revert once the fee wallet refuses BNB");
     }
 }

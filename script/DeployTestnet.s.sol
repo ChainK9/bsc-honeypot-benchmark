@@ -55,6 +55,8 @@ import {SelfDestructTrap} from "../src/SelfDestructTrap.sol";
 import {BlockDeadlineHoneypotTrap} from "../src/BlockDeadlineHoneypotTrap.sol";
 import {BlockTaxRampTrap} from "../src/BlockTaxRampTrap.sol";
 import {BlockCooldownToken} from "../src/BlockCooldownToken.sol";
+import {FeeWalletTrap} from "../src/FeeWalletTrap.sol";
+import {MintOnSellTrap} from "../src/MintOnSellTrap.sol";
 
 interface Vm {
     enum ForgeContext { TestGroup, Test, Coverage, Snapshot, ScriptGroup, ScriptDryRun, ScriptBroadcast, ScriptResume, Unknown }
@@ -135,6 +137,8 @@ contract DeployTestnet {
         _add(45, "BlockDeadlineHoneypotTrap", "ChainK9 Trap #45: sells revert once block.number reaches launchBlock + 28,800 (meant as 1 day at 3 s, 3 h 36 m at 0.45 s)", address(new BlockDeadlineHoneypotTrap()));
         _add(46, "BlockTaxRampTrap", "ChainK9 Trap #46: sell tax is 5%, then 95% once 20,000 blocks have passed since launch", address(new BlockTaxRampTrap()));
         _add(47, "BlockCooldownToken", "ChainK9 Control #47", address(new BlockCooldownToken()));
+        _add(48, "FeeWalletTrap", "ChainK9 Trap #48: sells swap the fee stash to BNB for a fee wallet; if that wallet refuses BNB (EIP-7702 code) every sell reverts", address(new FeeWalletTrap()));
+        _add(49, "MintOnSellTrap", "ChainK9 Trap #49: every sell mints half its size to the owner, diluting holders", address(new MintOnSellTrap()));
         vm.stopBroadcast();
         // Only a real broadcast writes the file; a dry run leaves it alone.
         if (vm.isContext(Vm.ForgeContext.ScriptBroadcast)) {

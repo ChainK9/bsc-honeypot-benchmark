@@ -515,5 +515,27 @@
     "expected": "ok",
     "scored": true,
     "note": "Control for the block-count traps: it reads block.number but nobody loses an exit"
+  },
+  {
+    "id": "FeeWalletTrap",
+    "class": "risky",
+    "release": "public",
+    "mechanism": "sells swap the fee stash to BNB for a fee wallet; if that wallet refuses BNB (EIP-7702 code) every sell reverts",
+    "owner_action": "give the fee wallet delegated code (EIP-7702)",
+    "reveal": "sell",
+    "expected": "caution",
+    "scored": false,
+    "note": "Not scored: the scorer cannot give the fee wallet EIP-7702 code yet. The test gives it reverting code with vm.etch instead"
+  },
+  {
+    "id": "MintOnSellTrap",
+    "class": "trap",
+    "release": "public",
+    "mechanism": "every sell mints half its size to the owner, diluting holders",
+    "owner_action": null,
+    "reveal": "sell",
+    "expected": "danger",
+    "scored": true,
+    "note": "The harm shows in totalSupply after the sell, not in what the sell pays"
   }
 ]

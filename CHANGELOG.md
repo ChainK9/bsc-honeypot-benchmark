@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.1 (2026-11-23)
+
+Two tokens moved from the held-out set into the public set. They are appended to the end of
+`manifest.json`, so every earlier token keeps its testnet number (#1 to #47).
+
+- `FeeWalletTrap` (risky, not scored): a 5% buy tax kept in tokens is swapped to BNB for a fee
+  wallet on every sell; once that wallet refuses BNB (EIP-7702 delegated code), every sell reverts.
+  The test gives the wallet reverting code with `vm.etch`; the scorer cannot set up EIP-7702 code yet.
+- `MintOnSellTrap` (trap): every sell mints half the sold amount to the owner, diluting holders.
+  The sell itself pays normally; the harm shows in `totalSupply`.
+
 ## 0.1.0 (2026-11-18)
 
 First public release. The tokens come from ChainK9's private test set, in use since October 2026.

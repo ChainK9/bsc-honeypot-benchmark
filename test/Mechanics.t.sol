@@ -5,9 +5,10 @@ import {Base, IERC20, Vm} from "./Base.sol";
 import {SelfTransferFeeTrap} from "../src/SelfTransferFeeTrap.sol";
 import {UnauthorizedBurnTrap} from "../src/UnauthorizedBurnTrap.sol";
 import {WalletTransferTaxTrap} from "../src/WalletTransferTaxTrap.sol";
+import {MintOnSellTrap} from "../src/MintOnSellTrap.sol";
 
 // Broken or hostile ERC-20 mechanics. Buying and selling look normal; the damage shows in
-// transfers, approvals and events, which a buy-and-sell check never touches.
+// transfers, approvals, events and the supply, which a check of what a trade pays never sees.
 contract MechanicsTest is Base {
     uint256 constant AMT = 1_000 ether;
 
@@ -39,5 +40,15 @@ contract MechanicsTest is Base {
         address t = funded(launch(address(new WalletTransferTaxTrap())));
         mustCall(alice, t, abi.encodeCall(IERC20.transfer, (bob, AMT)));
         require(bal(t, bob) == AMT / 2, "recipient should get half");
+    }
+
+    // Each sell mints half the sold amount to the owner, diluting everyone else.
+    function test_MintOnSellTrap() public {
+        asDeployer();
+        address t = launch(address(new MintOnSellTrap()));
+        uint256 got = mustBuy(alice, t);
+        uint256 supply = IERC20(t).totalSupply();
+        mustSell(alice, t, got);
+        require(IERC20(t).totalSupply() - supply == got / 2, "a sell should mint half its size");
     }
 }
