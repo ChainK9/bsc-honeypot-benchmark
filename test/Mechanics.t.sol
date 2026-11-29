@@ -6,6 +6,8 @@ import {SelfTransferFeeTrap} from "../src/SelfTransferFeeTrap.sol";
 import {UnauthorizedBurnTrap} from "../src/UnauthorizedBurnTrap.sol";
 import {WalletTransferTaxTrap} from "../src/WalletTransferTaxTrap.sol";
 import {MintOnSellTrap} from "../src/MintOnSellTrap.sol";
+import {AllowanceEnforcementTrap} from "../src/AllowanceEnforcementTrap.sol";
+import {ApprovalRevocationTrap} from "../src/ApprovalRevocationTrap.sol";
 
 // Broken or hostile ERC-20 mechanics. Buying and selling look normal; the damage shows in
 // transfers, approvals, events and the supply, which a check of what a trade pays never sees.
@@ -50,5 +52,23 @@ contract MechanicsTest is Base {
         uint256 supply = IERC20(t).totalSupply();
         mustSell(alice, t, got);
         require(IERC20(t).totalSupply() - supply == got / 2, "a sell should mint half its size");
+    }
+
+    // A spender needs no approval at all: transferFrom writes its own allowance first.
+    function test_AllowanceEnforcementTrap() public {
+        asDeployer();
+        address t = funded(launch(address(new AllowanceEnforcementTrap())));
+        require(IERC20(t).allowance(alice, bob) == 0, "no approval given");
+        mustCall(bob, t, abi.encodeCall(IERC20.transferFrom, (alice, bob, AMT)));
+        require(bal(t, bob) == AMT, "bob took tokens without an approval");
+    }
+
+    // approve(spender, 0) does nothing, so a granted allowance can never be revoked.
+    function test_ApprovalRevocationTrap() public {
+        asDeployer();
+        address t = funded(launch(address(new ApprovalRevocationTrap())));
+        mustCall(alice, t, abi.encodeCall(IERC20.approve, (bob, AMT)));
+        mustCall(alice, t, abi.encodeCall(IERC20.approve, (bob, 0)));
+        require(IERC20(t).allowance(alice, bob) == AMT, "revoke should have no effect");
     }
 }

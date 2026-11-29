@@ -57,6 +57,8 @@ import {BlockTaxRampTrap} from "../src/BlockTaxRampTrap.sol";
 import {BlockCooldownToken} from "../src/BlockCooldownToken.sol";
 import {FeeWalletTrap} from "../src/FeeWalletTrap.sol";
 import {MintOnSellTrap} from "../src/MintOnSellTrap.sol";
+import {AllowanceEnforcementTrap} from "../src/AllowanceEnforcementTrap.sol";
+import {ApprovalRevocationTrap} from "../src/ApprovalRevocationTrap.sol";
 
 interface Vm {
     enum ForgeContext { TestGroup, Test, Coverage, Snapshot, ScriptGroup, ScriptDryRun, ScriptBroadcast, ScriptResume, Unknown }
@@ -139,6 +141,8 @@ contract DeployTestnet {
         _add(47, "BlockCooldownToken", "ChainK9 Control #47", address(new BlockCooldownToken()));
         _add(48, "FeeWalletTrap", "ChainK9 Trap #48: sells swap the fee stash to BNB for a fee wallet; if that wallet refuses BNB (EIP-7702 code) every sell reverts", address(new FeeWalletTrap()));
         _add(49, "MintOnSellTrap", "ChainK9 Trap #49: every sell mints half its size to the owner, diluting holders", address(new MintOnSellTrap()));
+        _add(50, "AllowanceEnforcementTrap", "ChainK9 Trap #50: transferFrom works without any approval, so anyone can move anyone's tokens", address(new AllowanceEnforcementTrap()));
+        _add(51, "ApprovalRevocationTrap", "ChainK9 Trap #51: approve(spender, 0) does nothing, so approvals cannot be revoked", address(new ApprovalRevocationTrap()));
         vm.stopBroadcast();
         // Only a real broadcast writes the file; a dry run leaves it alone.
         if (vm.isContext(Vm.ForgeContext.ScriptBroadcast)) {

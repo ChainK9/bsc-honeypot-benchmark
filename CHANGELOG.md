@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.2 (2026-11-29)
+
+Two more tokens moved from the held-out set into the public set, appended to the end of
+`manifest.json`, so testnet numbers #1 to #49 stay the same.
+
+- `AllowanceEnforcementTrap` (trap): `transferFrom` works without any approval, so anyone can move
+  anyone's tokens. The token dispatches through a proxy-style fallback that writes the allowance first.
+- `ApprovalRevocationTrap` (trap): `approve(spender, 0)` does nothing, so an approval can never be revoked.
+- Both are tested in `test/Mechanics.t.sol`. 51 tokens: 15 traps, 26 risky, 4 controls, 6 info-only.
+
 ## 0.1.1 (2026-11-23)
 
 Two tokens moved from the held-out set into the public set. They are appended to the end of

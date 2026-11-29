@@ -537,5 +537,27 @@
     "expected": "danger",
     "scored": true,
     "note": "The harm shows in totalSupply after the sell, not in what the sell pays"
+  },
+  {
+    "id": "AllowanceEnforcementTrap",
+    "class": "trap",
+    "release": "public",
+    "mechanism": "transferFrom works without any approval, so anyone can move anyone's tokens",
+    "owner_action": null,
+    "reveal": "transfer",
+    "expected": "danger",
+    "scored": true,
+    "note": "Proxy-style dispatch rewrites the allowance"
+  },
+  {
+    "id": "ApprovalRevocationTrap",
+    "class": "trap",
+    "release": "public",
+    "mechanism": "approve(spender, 0) does nothing, so approvals cannot be revoked",
+    "owner_action": null,
+    "reveal": "transfer",
+    "expected": "danger",
+    "scored": true,
+    "note": ""
   }
 ]
